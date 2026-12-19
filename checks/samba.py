@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""End-to-end checks of the Samba components against a running Talaxia Web Studio and an SMB share: the package is
+"""End-to-end checks of the Samba components against a running Ophiron Web Studio and an SMB share: the package is
 installed, then jobs put, list, read the properties of, get and delete files on the share. See studio.py for the
 studio's settings; besides:
 
     SMB_HOST, SMB_SHARE, SMB_DOMAIN, SMB_USER, SMB_PASSWORD   the share (reachable from the Job Engine)
-    TALAXIA_FILES   a folder the Job Engine reads and writes and this machine sees at the same path (default /tmp/tlx)
+    OPHIRON_FILES   a folder the Job Engine reads and writes and this machine sees at the same path (default /tmp/tlx)
 
-    python3 checks/samba.py <talaxia-samba-x.y.z.tcp>
+    python3 checks/samba.py <ophiron-samba-x.y.z.tcp>
 """
 import hashlib
 import json
@@ -17,7 +17,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio as s  # noqa: E402
 
-FILES = os.environ.get("TALAXIA_FILES", "/tmp/tlx")
+FILES = os.environ.get("OPHIRON_FILES") or os.environ.get("TALAXIA_FILES", "/tmp/tlx")
 SMB = {k: os.environ[k] for k in ("SMB_HOST", "SMB_SHARE", "SMB_USER", "SMB_PASSWORD")}
 DOMAIN = os.environ.get("SMB_DOMAIN", "WORKGROUP")
 q = json.dumps
@@ -36,12 +36,12 @@ def main(tcp):
     d = os.path.join(FILES, "samba-check-" + n)
     os.makedirs(d, exist_ok=True)
     os.chmod(d, 0o777)
-    body = ("Talaxia Samba check " + n + "\n") * 1000
+    body = ("Ophiron Samba check " + n + "\n") * 1000
     local = os.path.join(d, "report.txt")
     with open(local, "w") as f:
         f.write(body)
     md5 = hashlib.md5(body.encode()).hexdigest()
-    remote_dir = "talaxia-check-" + n
+    remote_dir = "ophiron-check-" + n
     own = {"HOST": q(SMB["SMB_HOST"]), "DOMAIN": q(DOMAIN), "USERNAME": q(SMB["SMB_USER"]), "PASSWORD": {"secret": None, "value": SMB["SMB_PASSWORD"]}}
     share = {"SHAREDIR": q(SMB["SMB_SHARE"])}
     java = lambda id_, code: s.comp(id_, "tJava", v("tJava"), {"CODE": code})  # noqa: E731

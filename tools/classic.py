@@ -21,11 +21,11 @@ Components whose folders are made by their project's build (their jars, and spec
 
 run in the source; {out} is an empty folder the build writes the components' folders in, taken instead of the source's.
 
-Components can be given their place in the palette ("families"): "Talaxia/<group>/<folder>" names it (Talaxia Web Studio
+Components can be given their place in the palette ("families"): "Ophiron/<group>/<folder>" names it (Ophiron Web Studio
 0.54.2 and later), and a Talaxie Studio family after it is where older studios put them
-("families": ["Talaxia/Processing/JSON", "Processing/JSON"]); the components keep theirs in their own folders.
+("families": ["Ophiron/Processing/JSON", "Processing/JSON"]); the components keep theirs in their own folders.
 
-Fixes Talaxia makes to them are patches in the component's folder ("patches": ["patches/x.patch"]), applied to the
+Fixes Ophiron makes to them are patches in the component's folder ("patches": ["patches/x.patch"]), applied to the
 source in that order; each says what it fixes.
 """
 import hashlib

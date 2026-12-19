@@ -1,5 +1,13 @@
 # Samba components: changes
 
+## 3.0.2 (2026-12-19)
+
+- Renamed to **ophiron-samba** (was talaxia-samba): Ophiron is Talaxia's new name. The components themselves are
+  unchanged.
+- To update a server that has talaxia-samba: in the Ops Center, **Components**, remove talaxia-samba, then add
+  ophiron-samba (both carry the same components, so only one may be installed). Jobs already built keep running
+  meanwhile, and saved jobs need no change.
+
 ## 3.0.1 (2026-12-05)
 
 - tSambaPut: **Overwrite the remote file if it exists**, a new setting, on by default (as before). Off, a remote file

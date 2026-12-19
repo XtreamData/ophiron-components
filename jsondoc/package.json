@@ -1,7 +1,7 @@
 {
-  "id": "talaxia-jsondoc",
+  "id": "ophiron-jsondoc",
   "name": "JSON documents (tJSONDoc)",
-  "version": "17.1.1",
+  "version": "17.1.2",
   "description": "tJSONDoc components by Jan Lolling: build, read, change, compare and save JSON documents in a job (Jackson, JsonPath, JSON Schema).",
   "components": [
     "tJSONDocOpen",
@@ -39,7 +39,7 @@
       "tJSONDocTraverseFields"
     ],
     "families": [
-      "Talaxia/Processing/JSON",
+      "Ophiron/Processing/JSON",
       "Processing/JSON"
     ],
     "licence": "LICENSE"

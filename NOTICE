@@ -1,11 +1,11 @@
-Talaxia components
+Ophiron components
 Copyright 2026 XtreamData
 
 This product is licensed under the Apache License, Version 2.0 (LICENSE).
 Its component packages carry third-party libraries (Apache Parquet, Apache Hadoop and others) under their own licences.
 
 The Samba components (samba/) are by bgunics-Talend (https://github.com/bgunics-talend/tSamba), under the Apache
-License 2.0; Talaxia's changes to them are the patches in samba/patches.
+License 2.0; Ophiron's changes to them are the patches in samba/patches.
 
 The tJSONDoc components (jsondoc/) are by Jan Lolling (https://github.com/jlolling/talendcomp_tJSONDoc), under the Apache
 License 2.0, packaged unchanged.

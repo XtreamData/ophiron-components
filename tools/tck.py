@@ -1,4 +1,4 @@
-"""The files of a component package of Talend Component Kit components (taken from Talaxia Web Studio's
+"""The files of a component package of Talend Component Kit components (taken from Ophiron Web Studio's
 builder/studio/tck.py, which does the same for the Kit components of the Talaxie sources).
 
 The component's Maven project (the package definition's "build": its folder) is built, its catalog made from the .car
@@ -66,7 +66,7 @@ def package_files(studio, batch, here):
 
 
 def build_own(t, here):
-    """A plugin of Talaxia's own: built with Maven (its tests run), and its catalog made from the .car (tools/tck-catalog)."""
+    """A plugin of Ophiron's own: built with Maven (its tests run), and its catalog made from the .car (tools/tck-catalog)."""
     project = os.path.join(REPO, t["build"])
     subprocess.run(["mvn", "-B", "-q", "-f", os.path.join(project, "pom.xml"), "clean", "package"], check=True)
     cars = glob.glob(os.path.join(project, "target", "*.car"))
@@ -86,7 +86,7 @@ def build_own(t, here):
                         f.write(z.read(n))
         out = os.path.join(tmp, "catalog.json")
         cp = os.path.join(tool, "target", "classes") + os.pathsep + open(cp_file).read().strip()
-        subprocess.run(["java", "-cp", cp, "org.talaxia.tck.TckCatalog", cars[0], os.path.join(tmp, "repo"),
+        subprocess.run(["java", "-cp", cp, "com.pantondata.ophiron.tck.TckCatalog", cars[0], os.path.join(tmp, "repo"),
                         os.path.join(here, "runtime.txt"), out], check=True)
         catalog = json.load(open(out))
     return cars[0], catalog

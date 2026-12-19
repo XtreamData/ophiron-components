@@ -1,11 +1,13 @@
-"""A small client of Talaxia Web Studio's API for the component checks: signs in, installs a package, makes jobs,
+"""A small client of Ophiron Web Studio's API for the component checks: signs in, installs a package, makes jobs,
 runs them and reads their logs.
 
-    TALAXIA_URL       the studio (default http://localhost:8080)
-    TALAXIA_WEB_URL   where its web app is, when not at TALAXIA_URL (a development server)
-    TALAXIA_USER      an administrator (default admin)
-    TALAXIA_PASSWORD  its password
-    TALAXIA_PROJECT   the project the check jobs go in (default "Component checks", made when missing)
+    OPHIRON_URL       the studio (default http://localhost:8080)
+    OPHIRON_WEB_URL   where its web app is, when not at OPHIRON_URL (a development server)
+    OPHIRON_USER      an administrator (default admin)
+    OPHIRON_PASSWORD  its password
+    OPHIRON_PROJECT   the project the check jobs go in (default "Component checks", made when missing)
+
+The checks also read the old names (TALAXIA_URL, TALAXIA_PASSWORD, ..., TALAXIA_FILES) until 202712-GA.
 """
 import http.cookiejar
 import json
@@ -16,7 +18,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-URL = os.environ.get("TALAXIA_URL", "http://localhost:8080")
+URL = os.environ.get("OPHIRON_URL") or os.environ.get("TALAXIA_URL", "http://localhost:8080")
 _jar = http.cookiejar.CookieJar()
 _open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))
 
@@ -43,7 +45,7 @@ def call(method, path, body=None):
 
 def sign_in():
     call("GET", "/api/auth/csrf")
-    r = call("POST", "/api/auth/login", {"username": os.environ.get("TALAXIA_USER", "admin"), "password": os.environ["TALAXIA_PASSWORD"]})
+    r = call("POST", "/api/auth/login", {"username": os.environ.get("OPHIRON_USER") or os.environ.get("TALAXIA_USER", "admin"), "password": (os.environ.get("OPHIRON_PASSWORD") or os.environ["TALAXIA_PASSWORD"])})
     assert r is None or "httpError" not in r, r
     call("GET", "/api/auth/csrf")
 
@@ -61,17 +63,17 @@ def install(tcp):
 
 
 def project():
-    want = os.environ.get("TALAXIA_PROJECT", "Component checks")
+    want = os.environ.get("OPHIRON_PROJECT") or os.environ.get("TALAXIA_PROJECT", "Component checks")
     found = next((p for p in call("GET", "/api/projects") if p["name"] == want), None)
     if found is None:
-        found = call("POST", "/api/admin/projects", {"name": want, "description": "Checks of talaxia-components"})
+        found = call("POST", "/api/admin/projects", {"name": want, "description": "Checks of ophiron-components"})
         assert "httpError" not in found, found
     return found["id"]
 
 
 def catalog():
     """Every component's spec: the studio's own (its web app's catalog) and those of the installed packages."""
-    web = os.environ.get("TALAXIA_WEB_URL", URL)
+    web = os.environ.get("OPHIRON_WEB_URL") or os.environ.get("TALAXIA_WEB_URL", URL)
     with _open.open(web + "/catalog/components.json") as f:
         specs = json.loads(f.read())
     specs.update(call("GET", "/api/components/catalog")["specs"])

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Parquet Input and Parquet Output (tFileInputParquet, tFileOutputParquet): a Talend Component Kit plugin of Talaxia's
-  own, packaged as the component package talaxia-parquet (builder/studio/batches/40-parquet.json).
+  Parquet Input and Parquet Output (tFileInputParquet, tFileOutputParquet): a Talend Component Kit plugin of Ophiron's
+  own, packaged as the component package ophiron-parquet (builder/studio/batches/40-parquet.json).
 
-  mvn package   compiles, runs the tests and makes target/talaxia-parquet-<version>.car (the plugin and its libraries)
+  mvn package   compiles, runs the tests and makes target/ophiron-parquet-<version>.car (the plugin and its libraries)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>org.talaxia.components</groupId>
-  <artifactId>talaxia-parquet</artifactId>
-  <version>1.1.0</version>
+  <groupId>com.pantondata.ophiron.components</groupId>
+  <artifactId>ophiron-parquet</artifactId>
+  <version>1.1.1</version>
   <packaging>jar</packaging>
-  <name>Talaxia Parquet components</name>
+  <name>Ophiron Parquet components</name>
   <licenses>
     <license>
       <name>Apache-2.0</name>

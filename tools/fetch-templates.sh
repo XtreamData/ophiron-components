@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fetches Talaxie Studio's generic Component Kit templates (studio-integration's jet_stub), which every package of this
-# repository carries, at the commit Talaxia's build service uses (talaxie-commit.txt), without history.
+# repository carries, at the commit Ophiron's build service uses (talaxie-commit.txt), without history.
 #
 #   fetch-templates.sh <target dir>
 set -eu

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""End-to-end checks of the tJSONDoc components against a running Talaxia Web Studio: the package is installed, then
+"""End-to-end checks of the tJSONDoc components against a running Ophiron Web Studio: the package is installed, then
 jobs open, read, build, save, compare and merge JSON documents. See studio.py for the settings; besides:
 
-    TALAXIA_FILES   a folder the Job Engine writes in and this machine reads (default /tmp/tlx)
+    OPHIRON_FILES   a folder the Job Engine writes in and this machine reads (default /tmp/tlx)
 
-    python3 checks/jsondoc.py <talaxia-jsondoc-x.y.z.tcp>
+    python3 checks/jsondoc.py <ophiron-jsondoc-x.y.z.tcp>
 """
 import json
 import os
@@ -14,7 +14,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio as s  # noqa: E402
 
-FILES = os.environ.get("TALAXIA_FILES", "/tmp/tlx")
+FILES = os.environ.get("OPHIRON_FILES") or os.environ.get("TALAXIA_FILES", "/tmp/tlx")
 q = json.dumps
 
 

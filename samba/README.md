@@ -4,7 +4,7 @@
 shares (SMB 2 and 3), by bgunics-Talend ([bgunics-talend/tSamba](https://github.com/bgunics-talend/tSamba), Apache
 License 2.0), with the jcifs-ng library. In the palette under Internet > Samba.
 
-They are packaged as their author published them (commit `88a227c`, version 3), with Talaxia's fixes (`patches/`):
+They are packaged as their author published them (commit `88a227c`, version 3), with Ophiron's fixes (`patches/`):
 
 - `connection-host.patch`: with *Use an existing connection*, the components took the server from their own hidden
   Host setting (`"Server_IP"`), so they could not use tSambaConnection; they now take the connection's.

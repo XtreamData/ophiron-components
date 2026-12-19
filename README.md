@@ -1,21 +1,21 @@
-# Talaxia components
+# Ophiron components
 
-Talaxia's own components for [Talaxia Web Studio](https://github.com/XtreamData), each delivered as a **component
+Ophiron's own components for [Ophiron Web Studio](https://github.com/XtreamData), each delivered as a **component
 package** (`.tcp`): an administrator adds it in the Ops Center (**Components**), and its components are in every
 designer's palette at once. Nothing in the studio is rebuilt, restarted or updated for a new or changed component.
 
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
-| [parquet](parquet) | `talaxia-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact, on disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes | 1.1.0 |
-| [jsondoc](jsondoc) | `talaxia-jsondoc` | tJSONDocOpen, tJSONDocInput, tJSONDocOutput, tJSONDocSave, tJSONDocDiff and 4 more: JSON documents in a job (by Jan Lolling) | 17.1.1 |
-| [samba](samba) | `talaxia-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.1 |
+| [parquet](parquet) | `ophiron-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact, on disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes | 1.1.1 |
+| [jsondoc](jsondoc) | `ophiron-jsondoc` | tJSONDocOpen, tJSONDocInput, tJSONDocOutput, tJSONDocSave, tJSONDocDiff and 4 more: JSON documents in a job (by Jan Lolling) | 17.1.2 |
+| [samba](samba) | `ophiron-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.2 |
 
 Two kinds of component live here:
 
-- **Talaxia's own**, written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
+- **Ophiron's own**, written with the [Talend Component Kit](https://talend.github.io/component-runtime/) (1.62.1, the
   version Talaxie Studio uses): a Maven project per component, with its tests (Parquet).
 - **Components published by others** for Talaxie or Talend Studio (a `_java.xml` and templates per component), packaged
-  from their source at a fixed commit, built with their own build when they have one (tJSONDoc), with Talaxia's fixes
+  from their source at a fixed commit, built with their own build when they have one (tJSONDoc), with Ophiron's fixes
   as patches next to them (Samba). Their authors' licences go in the packages.
 
 Each component's folder has a README on how it is used.
@@ -26,8 +26,12 @@ Each component's folder has a README on how it is used.
    download its `.tcp` file.
 2. In the Ops Center, **Components**, add the file. A newer version of the same package replaces the older one.
 
-A package is made for the Talaxie Studio commit that Talaxia's build service uses (`talaxie-commit.txt`); a studio on
-another commit refuses it. That commit changes only when Talaxia moves to a newer Talaxie base: the packages are then
+The packages were called talaxia-parquet, talaxia-jsondoc and talaxia-samba up to parquet 1.1.0, jsondoc 17.1.1 and
+samba 3.0.1. A server that has one of those: remove it in **Components** first, then add the ophiron- package of the
+same components. Jobs already built keep running meanwhile, and saved jobs need no change.
+
+A package is made for the Talaxie Studio commit that Ophiron's build service uses (`talaxie-commit.txt`); a studio on
+another commit refuses it. That commit changes only when Ophiron moves to a newer Talaxie base: the packages are then
 made again from the same sources.
 
 ## Studio versions
@@ -35,12 +39,13 @@ made again from the same sources.
 Each component needs at least a studio version (some studio features, such as Read columns from file, came with a
 studio release):
 
-| Component | Needs Talaxia Web Studio |
+| Component | Needs Ophiron Web Studio |
 | --- | --- |
-| parquet 1.0.0, 1.0.1, 1.1.0 | 0.54.0 |
+| parquet 1.0.0, 1.0.1, 1.1.0, 1.1.1 | 0.54.0 |
 | jsondoc 17.1.0 | 0.54.1 |
-| jsondoc 17.1.1 | 0.54.1 (its own palette folder from 0.54.2) |
-| samba 3.0.0, 3.0.1 | 0.53.0 (any studio with component packages and community components) |
+| jsondoc 17.1.1 | 0.54.1 (its own palette folder from 0.54.2 to 0.64.x) |
+| jsondoc 17.1.2 | 0.54.1 (its own palette folder from 0.65.0) |
+| samba 3.0.0, 3.0.1, 3.0.2 | 0.53.0 (any studio with component packages and community components) |
 
 ## Making a package
 
@@ -48,7 +53,7 @@ Needs Java 17 or later, Maven and Python 3.
 
 ```sh
 sh tools/fetch-templates.sh /tmp/talaxie          # Talaxie Studio's generic Component Kit templates, once
-python3 tools/package.py parquet /tmp/talaxie dist  # runs the tests, writes dist/talaxia-parquet-<version>.tcp
+python3 tools/package.py parquet /tmp/talaxie dist  # runs the tests, writes dist/ophiron-parquet-<version>.tcp
 ```
 
 A component's folder holds `package.json`, the package definition (see `tools/package.py`), and:
@@ -86,7 +91,7 @@ tools/classic_catalog.py the studio specs of classic components, from their _jav
 tools/tck-catalog/       the catalog of a Component Kit plugin, as the build service reads it
 tools/runtime.txt        the Component Kit runtime jobs need
 tools/fetch-templates.sh Talaxie Studio's generic Component Kit templates, which every package carries
-talaxie-commit.txt       the Talaxie Studio commit of Talaxia's build service
+talaxie-commit.txt       the Talaxie Studio commit of Ophiron's build service
 ```
 
 ## Licence
