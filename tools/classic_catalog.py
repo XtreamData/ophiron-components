@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The studio's specs of classic components (a _java.xml, its messages and icon), as Talaxia Web Studio's catalog has
+"""The studio's specs of classic components (a _java.xml, its messages and icon), as Ophiron Web Studio's catalog has
 them (taken from its tools/build_catalog.py): the settings panel, the connectors, the global variables and the icon."""
 import base64
 import json

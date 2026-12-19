@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""End-to-end checks of the Parquet components against a running Talaxia Web Studio: the package is installed, then
+"""End-to-end checks of the Parquet components against a running Ophiron Web Studio: the package is installed, then
 jobs write and read Parquet files on its Job Engine. See studio.py for the settings; besides:
 
-    TALAXIA_FILES   a folder the Job Engine writes in and this machine reads (default /tmp/tlx); it must be in the
-                    studio's talaxia.files.roots for Read columns from file
+    OPHIRON_FILES   a folder the Job Engine writes in and this machine reads (default /tmp/tlx); it must be in the
+                    studio's ophiron.files.roots for Read columns from file
     PARQUET_CHECK_CLOUDS   the cloud Locations to check too, against stand-ins the Job Engine reaches: s3,gcs,adls
-                    (default none). Each needs the bucket or container talaxia-test:
+                    (default none). Each needs the bucket or container ophiron-test:
                       s3    moto_server -p 9020 (keys test/test)                    PARQUET_CHECK_S3: another endpoint
                       gcs   gcp-storage-emulator start --port 9023 --in-memory      PARQUET_CHECK_GCS
                             (signs in with a service-account key made here, its token from a stand-in this script serves)
                       adls  azurite-blob --blobPort 10000 --inMemoryPersistence     PARQUET_CHECK_AZURE
                     (the parquet project's CloudTest makes the buckets and the container when it runs)
 
-    python3 checks/parquet.py <talaxia-parquet-x.y.z.tcp>
+    python3 checks/parquet.py <ophiron-parquet-x.y.z.tcp>
 
 With pyarrow installed, the files written are also read by pyarrow (an independent reader).
 """
@@ -28,7 +28,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio as s  # noqa: E402
 
-FILES = os.environ.get("TALAXIA_FILES", "/tmp/tlx")
+FILES = os.environ.get("OPHIRON_FILES") or os.environ.get("TALAXIA_FILES", "/tmp/tlx")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -202,14 +202,14 @@ def storage(cloud, path, d):
     """The Location settings of a cloud's stand-in."""
     st = "configuration.storage."
     if cloud == "s3":
-        return {st + "location": "S3", st + "bucket": q("talaxia-test"), st + "region": q("us-east-1"), st + "pathStyle": "true",
+        return {st + "location": "S3", st + "bucket": q("ophiron-test"), st + "region": q("us-east-1"), st + "pathStyle": "true",
                 st + "endpoint": q(os.environ.get("PARQUET_CHECK_S3", "http://127.0.0.1:9020")), st + "s3SignIn": "ACCESS_KEY",
                 st + "accessKeyId": q("test"), st + "secretAccessKey": q("test"), st + "path": q(path)}
     if cloud == "gcs":
-        return {st + "location": "GCS", st + "bucket": q("talaxia-test"), st + "endpoint": q(os.environ.get("PARQUET_CHECK_GCS", "http://127.0.0.1:9023")),
+        return {st + "location": "GCS", st + "bucket": q("ophiron-test"), st + "endpoint": q(os.environ.get("PARQUET_CHECK_GCS", "http://127.0.0.1:9023")),
                 st + "gcsSignIn": "SERVICE_ACCOUNT_KEY", st + "keyFile": q(gcs_key(d)), st + "path": q(path)}
     if cloud == "adls":
-        return {st + "location": "ADLS", st + "account": q("devstoreaccount1"), st + "container": q("talaxia-test"),
+        return {st + "location": "ADLS", st + "account": q("devstoreaccount1"), st + "container": q("ophiron-test"),
                 st + "endpoint": q(os.environ.get("PARQUET_CHECK_AZURE", "http://127.0.0.1:10000/devstoreaccount1")), st + "adlsSignIn": "ACCOUNT_KEY",
                 st + "accountKey": q("Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="), st + "path": q(path)}
     raise SystemExit(f"PARQUET_CHECK_CLOUDS: unknown cloud {cloud} (s3, gcs, adls)")

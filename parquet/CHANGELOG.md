@@ -1,5 +1,15 @@
 # Parquet components: changes
 
+## 1.1.1 (2026-12-19)
+
+- Renamed to **ophiron-parquet** (was talaxia-parquet): Ophiron is Talaxia's new name. The components themselves are
+  unchanged; their Java package is now com.pantondata.ophiron.components.parquet. Three defaults that said talaxia now
+  say ophiron: the AWS session name of an assumed role (seen in CloudTrail), the Google project when the credentials
+  name none, and the schema name inside new Parquet files (files written before read as they did).
+- To update a server that has talaxia-parquet: in the Ops Center, **Components**, remove talaxia-parquet, then add
+  ophiron-parquet (both carry the same components, so only one may be installed). Jobs already built keep running
+  meanwhile, and saved jobs need no change.
+
 ## 1.1.0 (2026-12-05)
 
 - **Cloud storage.** A **Location** setting: Local (the default: jobs made with 1.0.x run unchanged), **Amazon S3** (and

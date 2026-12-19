@@ -12,7 +12,7 @@ or, for classic components published by others (a _java.xml and templates per co
 
     package.py <component folder> <Talaxie Studio checkout (tools/fetch-templates.sh)> <output dir>
 
-The package names the Talaxie Studio commit it was made with (talaxie-commit.txt): a Talaxia whose build service uses
+The package names the Talaxie Studio commit it was made with (talaxie-commit.txt): an Ophiron whose build service uses
 another commit refuses it. The Maven build runs the component's tests first.
 """
 import json

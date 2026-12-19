@@ -1,7 +1,7 @@
 {
-  "id": "talaxia-samba",
+  "id": "ophiron-samba",
   "name": "Samba",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "tSamba components by bgunics-Talend (jcifs-ng): Windows and Samba shares (SMB 2 and 3): connect, put, get, list, delete, file properties.",
   "components": [
     "tSambaConnection",

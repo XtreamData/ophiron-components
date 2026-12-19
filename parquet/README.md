@@ -4,11 +4,11 @@
 the column file format of Spark, Snowflake exports, pandas and most data lakes, on the Job Engine's disk or on cloud
 storage: **Amazon S3** (and S3-compatible storage), **Google Cloud Storage** and **Azure Data Lake Storage Gen2**. They
 read one file or every Parquet file in a folder, and write one file or a folder partitioned by columns. They are
-Talaxia's own components, written with the Talend Component Kit (1.62.1), in the component package **talaxia-parquet**.
+Ophiron's own components, written with the Talend Component Kit (1.62.1), in the component package **ophiron-parquet**.
 In the palette under Files > Parquet.
 
 They replace the Talaxie Parquet plugin (`talaxieParquet` 0.0.5), which could not write decimals and read them as empty
-values. Needs Talaxia Web Studio 0.54.0 or later (Read columns from file…).
+values. Needs Ophiron Web Studio 0.54.0 or later (Read columns from file…).
 
 | Component | Does | Global variables |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ half up to the column's Precision), **Row group size**, **Page size** and **Use 
 **Read** is *One file* (the default) or *Every Parquet file in a folder*.
 
 - **File name** (Local) or **Path**: the file, or the folder. **Read columns from file…**, next to Local's File name,
-  reads the file's columns (from its footer, on the server) and shows them with their Parquet type and the Talaxia type
+  reads the file's columns (from its footer, on the server) and shows them with their Parquet type and the Ophiron type
   each becomes; tick the ones wanted, then **Add to the schema** or **Replace the schema**. The file must be in the Job
   Engine's folder (`/files`). Each read is in the studio's audit trail (*file.columns*). For cloud files, type the
   columns or read them from a local copy.
@@ -119,7 +119,7 @@ half up to the column's Precision), **Row group size**, **Page size** and **Use 
 
 ## Types
 
-| Talaxia column | Written as | Read from |
+| Ophiron column | Written as | Read from |
 | --- | --- | --- |
 | String, Character | STRING | STRING, ENUM, JSON, UUID; BINARY with no type is read as UTF-8 text |
 | Integer, Short, Byte | INT32 (INT16, INT8) | INT32, INT8, INT16, unsigned INT8 and INT16 |

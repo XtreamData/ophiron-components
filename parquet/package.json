@@ -1,16 +1,16 @@
 {
-  "id": "talaxia-parquet",
+  "id": "ophiron-parquet",
   "name": "Parquet files",
   "description": "Parquet Input and Parquet Output: read and write Apache Parquet files, decimals included, on the Job Engine's disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "components": [
     "tFileInputParquet",
     "tFileOutputParquet"
   ],
   "tck": {
     "build": ".",
-    "catalog": "talaxia-parquet.json",
-    "author": "Talaxia",
+    "catalog": "ophiron-parquet.json",
+    "author": "Ophiron",
     "family": "File/Parquet",
     "tckFamily": "File",
     "components": {
@@ -20,7 +20,7 @@
         "longName": "Reads the rows of an Apache Parquet file, or of every Parquet file in a folder, on disk or on cloud storage",
         "columns": {
           "setting": "configuration.file",
-          "class": "org.talaxia.components.parquet.ParquetColumns"
+          "class": "com.pantondata.ophiron.components.parquet.ParquetColumns"
         },
         "returns": [
           [

@@ -26,4 +26,4 @@ the components. tJSONDocValidationInput, which the author's build leaves out, is
 The components that work on a document (tJSONDocInput, tJSONDocOutput, tJSONDocSave...) name it by the component that
 holds it, in their first setting (JSON Document): a tJSONDocOpen, or another tJSONDoc component.
 
-Needs Talaxia Web Studio 0.54.1 or later: before it, adding these components to a job broke the settings panel.
+Needs Ophiron Web Studio 0.54.1 or later: before it, adding these components to a job broke the settings panel.
