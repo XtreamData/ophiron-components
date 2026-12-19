@@ -78,6 +78,7 @@ parquet/                 the Parquet components: Maven project, package.json, te
 samba/                   the Samba components: package.json (their source and commit), patches/
 jsondoc/                 the tJSONDoc components: package.json (their source, commit and build)
 checks/                  end-to-end checks against a running studio (studio.py: the client; one script per component)
+docs/talend-exchange/    review of the Talend Exchange archive's 645 components: which could become packages here
 tools/package.py         makes a component's package
 tools/tck.py             a Component Kit package's files, and the studio specs from the component's catalog
 tools/classic.py         a package of classic components: their folders, libraries, licence, patches
