@@ -1,5 +1,12 @@
 # Parquet components: changes
 
+## 1.1.2 (2026-12-20)
+
+- Licence: ophiron-parquet is now under the **Elastic License 2.0** (Copyright 2026 Panton Data), like Ophiron itself
+  and every component Panton Data makes; it was under the Apache License 2.0. The package carries the licence
+  (`licenses/ophiron-parquet-LICENSE`). The components are unchanged. Version 1.1.1 and earlier stay under the Apache
+  License 2.0 they were released with.
+
 ## 1.1.1 (2026-12-19)
 
 - Renamed to **ophiron-parquet** (was talaxia-parquet): Ophiron is Talaxia's new name. The components themselves are

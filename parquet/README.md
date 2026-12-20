@@ -154,3 +154,8 @@ them in its cache. Hadoop's cloud connectors (S3A, ABFS) are not used.
 Only a real account confirms what the stand-ins cannot: AWS instance and container roles, the AWS STS service and
 virtual-hosted bucket addressing; Google's sign-in itself and Application Default Credentials; Azure service principals,
 managed identities and ADLS Gen2 accounts with a hierarchical namespace.
+
+## Licence
+
+ophiron-parquet is licensed under the [Elastic License 2.0](LICENSE), Copyright 2026 Panton Data (from version 1.1.2;
+1.1.1 and earlier were released under the Apache License 2.0). The libraries it carries keep their own licences.

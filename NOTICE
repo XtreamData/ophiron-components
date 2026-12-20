@@ -1,11 +1,18 @@
 Ophiron components
-Copyright 2026 XtreamData
+Copyright 2026 Panton Data
 
-This product is licensed under the Apache License, Version 2.0 (LICENSE).
-Its component packages carry third-party libraries (Apache Parquet, Apache Hadoop and others) under their own licences.
+The components Panton Data makes (parquet/ and those to come), the tools (tools/) and the checks (checks/) are licensed
+under the Elastic License 2.0 (LICENSE; each such component also has its own LICENSE, carried in its package).
+Versions released before 2026-12-20 (parquet 1.1.1 and earlier) were published under the Apache License 2.0.
+
+The component packages carry third-party libraries (Apache Parquet, Apache Hadoop, the AWS, Google Cloud and Azure
+SDKs and others) under their own licences.
 
 The Samba components (samba/) are by bgunics-Talend (https://github.com/bgunics-talend/tSamba), under the Apache
-License 2.0; Ophiron's changes to them are the patches in samba/patches.
+License 2.0; Ophiron's changes to them are the patches in samba/patches, under the Apache License 2.0.
 
 The tJSONDoc components (jsondoc/) are by Jan Lolling (https://github.com/jlolling/talendcomp_tJSONDoc), under the Apache
 License 2.0, packaged unchanged.
+
+Ophiron is built on the Talend Open Studio and Talaxie Open Studio components and frameworks (Apache 2.0). Talend is a
+trademark of its owner; Ophiron is not made or endorsed by Talend.
