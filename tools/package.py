@@ -37,6 +37,10 @@ def main(folder, studio, out_dir):
         # the Maven project, relative to the component's folder
         t["build"] = os.path.relpath(os.path.join(folder, t.get("build", ".")), tck.REPO)
         files, specs, icons = tck.package_files(studio, batch, HERE)
+    # the component's own licence (LICENSE in its folder), next to those of the libraries and sources it carries
+    own = os.path.join(folder, "LICENSE")
+    if os.path.isfile(own):
+        files[f"licenses/{batch['id']}-LICENSE"] = open(own, "rb").read()
     missing = [c for c in batch["components"] if c not in specs]
     if missing:
         sys.exit(f"no spec made for {', '.join(missing)}")

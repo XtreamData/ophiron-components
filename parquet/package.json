@@ -2,7 +2,7 @@
   "id": "ophiron-parquet",
   "name": "Parquet files",
   "description": "Parquet Input and Parquet Output: read and write Apache Parquet files, decimals included, on the Job Engine's disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "components": [
     "tFileInputParquet",
     "tFileOutputParquet"

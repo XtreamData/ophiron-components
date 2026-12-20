@@ -6,7 +6,7 @@ designer's palette at once. Nothing in the studio is rebuilt, restarted or updat
 
 | Folder | Package | Components | Latest |
 | --- | --- | --- | --- |
-| [parquet](parquet) | `ophiron-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact, on disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes | 1.1.1 |
+| [parquet](parquet) | `ophiron-parquet` | Parquet Input (tFileInputParquet), Parquet Output (tFileOutputParquet): Apache Parquet files, decimals exact, on disk or on Amazon S3, Google Cloud Storage and Azure Data Lake Storage Gen2; folders and partitioned writes | 1.1.2 |
 | [jsondoc](jsondoc) | `ophiron-jsondoc` | tJSONDocOpen, tJSONDocInput, tJSONDocOutput, tJSONDocSave, tJSONDocDiff and 4 more: JSON documents in a job (by Jan Lolling) | 17.1.2 |
 | [samba](samba) | `ophiron-samba` | tSambaConnection, tSambaPut, tSambaGet, tSambaList, tSambaDelete, tSambaFileProperties: Windows and Samba shares (by bgunics-Talend) | 3.0.2 |
 
@@ -41,7 +41,7 @@ studio release):
 
 | Component | Needs Ophiron Web Studio |
 | --- | --- |
-| parquet 1.0.0, 1.0.1, 1.1.0, 1.1.1 | 0.54.0 |
+| parquet 1.0.0, 1.0.1, 1.1.0, 1.1.1, 1.1.2 | 0.54.0 |
 | jsondoc 17.1.0 | 0.54.1 |
 | jsondoc 17.1.1 | 0.54.1 (its own palette folder from 0.54.2 to 0.64.x) |
 | jsondoc 17.1.2 | 0.54.1 (its own palette folder from 0.65.0) |
@@ -96,5 +96,14 @@ talaxie-commit.txt       the Talaxie Studio commit of Ophiron's build service
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Copyright 2026 XtreamData. The component packages also carry third-party libraries
-(Apache Parquet, Apache Hadoop and others), each under its own licence.
+The components Panton Data makes (today [parquet](parquet), and those to come), the tools and the checks are under the
+[Elastic License 2.0](LICENSE), Copyright 2026 Panton Data, like Ophiron itself. Each such component has its own
+`LICENSE`, which its package carries (`licenses/<package id>-LICENSE`).
+
+Components published by others stay under their authors' licences: [samba](samba) (bgunics-Talend) and
+[jsondoc](jsondoc) (Jan Lolling) are under the Apache License 2.0, and their packages carry it; Ophiron's patches to
+the Samba components (samba/patches) are under the Apache License 2.0 too. The packages also carry third-party
+libraries (Apache Parquet, Apache Hadoop and others), each under its own licence. See [NOTICE](NOTICE).
+
+Versions released before 2026-12-20 (parquet 1.1.1 and earlier) were published under the Apache License 2.0 and stay
+under it.
