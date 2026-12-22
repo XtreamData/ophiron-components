@@ -147,6 +147,9 @@ The project **Ophiron Samples** (`tools/samples` of the studio) has a folder **0
 
 ## Testing
 
+- **Try it yourself:** [test-kit](test-kit) starts PostgreSQL 16 and 14 servers in Docker, set up for change data
+  capture, with test tables and a script that makes changes (`./cdc-test.sh start`, `./cdc-test.sh changes`).
+
 - `mvn package` runs the runtime's tests; those that need PostgreSQL run when `OPHIRON_CDC_TEST_SERVERS` names servers
   (`127.0.0.1:5516,127.0.0.1:5514`: each with a database `shop` owned by a user `cdc`, password `cdcpass`, REPLICATION,
   and `wal_level = logical`).
