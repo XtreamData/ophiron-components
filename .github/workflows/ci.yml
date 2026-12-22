@@ -30,6 +30,14 @@ jobs:
           for port in 9020 9023 10000; do
             for i in $(seq 60); do (echo > /dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 1; done
           done
+      - name: PostgreSQL with logical replication (the PostgreSQL CDC runtime's tests)
+        run: |
+          PG=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          "$PG/initdb" -D "$RUNNER_TEMP/pg" -U postgres -A trust > /dev/null
+          printf "port=5516\nwal_level=logical\nmax_replication_slots=20\nmax_wal_senders=20\nunix_socket_directories='%s'\n" "$RUNNER_TEMP" >> "$RUNNER_TEMP/pg/postgresql.conf"
+          "$PG/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" start
+          psql -h 127.0.0.1 -p 5516 -U postgres -c "CREATE ROLE cdc LOGIN REPLICATION PASSWORD 'cdcpass'" -c "CREATE DATABASE shop OWNER cdc"
+          echo "OPHIRON_CDC_TEST_SERVERS=127.0.0.1:5516" >> "$GITHUB_ENV"
       - name: Test and package each component
         run: |
           for p in */package.json; do

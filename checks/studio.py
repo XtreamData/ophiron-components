@@ -6,6 +6,7 @@ runs them and reads their logs.
     OPHIRON_USER      an administrator (default admin)
     OPHIRON_PASSWORD  its password
     OPHIRON_PROJECT   the project the check jobs go in (default "Component checks", made when missing)
+    OPHIRON_CODE      the authenticator app's code, when the admin user has two-step sign-in (else it is asked for)
 
 The checks also read the old names (TALAXIA_URL, TALAXIA_PASSWORD, ..., TALAXIA_FILES) until 202712-GA.
 """
@@ -47,6 +48,11 @@ def sign_in():
     call("GET", "/api/auth/csrf")
     r = call("POST", "/api/auth/login", {"username": os.environ.get("OPHIRON_USER") or os.environ.get("TALAXIA_USER", "admin"), "password": (os.environ.get("OPHIRON_PASSWORD") or os.environ["TALAXIA_PASSWORD"])})
     assert r is None or "httpError" not in r, r
+    # two-step sign-in (studio 0.64.0): the authenticator app's code, from OPHIRON_CODE or asked for
+    if isinstance(r, dict) and r.get("next") == "code":
+        code = os.environ.get("OPHIRON_CODE") or input("Code from the authenticator app: ")
+        r = call("POST", "/api/auth/two-step/code", {"code": code.replace(" ", "").strip()})
+        assert r is None or "httpError" not in r, r
     call("GET", "/api/auth/csrf")
 
 
@@ -93,8 +99,11 @@ def trigger(name, kind, source, target):
 
 
 def job(project_id, name, components, connections, contexts=None):
-    """A job saved in the project's checks folder."""
-    it = call("POST", f"/api/projects/{project_id}/items", {"type": "job", "name": name, "folder": "checks"})
+    """A job saved in the project's checks folder (a new version of the job of that name when there is one)."""
+    items = call("GET", f"/api/projects/{project_id}/items")
+    it = next((i for i in items if i["type"] == "job" and i["name"] == name), None) if isinstance(items, list) else None
+    if it is None:
+        it = call("POST", f"/api/projects/{project_id}/items", {"type": "job", "name": name, "folder": "checks"})
     assert "httpError" not in it, it
     doc = call("GET", "/api/items/" + it["id"])
     doc["content"].update(components=components, connections=connections,

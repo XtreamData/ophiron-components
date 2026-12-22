@@ -15,6 +15,9 @@ from where the package definition says, checked by its SHA-256:
     "libraries": [{"coordinate": "mvn:org.talend.libraries/jakarta-oro-2.0.8/6.0.0/jar",
                    "from": "https://repo1.maven.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar", "sha256": "..."}]
 
+Ophiron's own classic components live in the component's folder of this repository instead ("local": true, no source
+or commit); their build (below) runs in that folder.
+
 Components whose folders are made by their project's build (their jars, and specs naming them) say how:
 
     "build": {"command": ["mvn", "-B", "install", "-DskipTests", "-Dcustom_component_folder={out}"]}
@@ -70,7 +73,10 @@ def package_files(batch, folder):
     files, specs, icons = {}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "src")
-        fetch(c["source"], c["commit"], src)
+        if c.get("local"):
+            shutil.copytree(folder, src, ignore=shutil.ignore_patterns("target"))
+        else:
+            fetch(c["source"], c["commit"], src)
         for patch in c.get("patches", []):
             subprocess.run(["git", "-C", src, "apply", "--whitespace=nowarn", os.path.join(folder, patch)], check=True)
         lic_src = src
@@ -83,7 +89,7 @@ def package_files(batch, folder):
             cdir = os.path.join(src, name)
             spec_file = os.path.join(cdir, name + "_java.xml")
             if not os.path.isfile(spec_file):
-                sys.exit(f"{name}: no {name}_java.xml in {c['source']} at {c['commit']}")
+                sys.exit(f"{name}: no {name}_java.xml in {c.get('source', folder)} at {c.get('commit', 'this checkout')}")
             jars = {}
             for imp in ET.parse(spec_file).getroot().iter("IMPORT"):
                 module = imp.get("MODULE") or ""
@@ -101,6 +107,9 @@ def package_files(batch, folder):
             spec, icon = classic_catalog.parse_component(cdir)
             if c.get("families"):
                 spec["families"] = c["families"]
+            if name in c.get("schemaPerLink", []):
+                # each output link has its own columns (Ophiron Web Studio 0.71.0 and later)
+                spec["schemaPerLink"] = True
             specs[name] = spec
             if icon:
                 icons[name] = icon

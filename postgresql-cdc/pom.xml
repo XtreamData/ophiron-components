@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PostgreSQL CDC (tPostgresqlCDCInput): the runtime the component's templates call, packaged with the component's
+  folder (components/tPostgresqlCDCInput) as the component package ophiron-postgresql-cdc.
+
+  mvn package   compiles, runs the tests and makes target/ophiron-postgresql-cdc-<version>.jar
+  The tests that need PostgreSQL servers run when OPHIRON_CDC_TEST_URLS names them (see src/test).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.pantondata.ophiron.components</groupId>
+  <artifactId>ophiron-postgresql-cdc</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>Ophiron PostgreSQL CDC component</name>
+  <licenses>
+    <license>
+      <name>Elastic License 2.0</name>
+      <url>https://www.elastic.co/licensing/elastic-license</url>
+    </license>
+  </licenses>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- jobs are compiled for Java 17 -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <!-- the driver Talaxie's PostgreSQL components use (tPostgresqlConnection, V9_X): one jar in the job -->
+    <postgresql.version>42.6.0</postgresql.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <environmentVariables>
+            <TZ>Europe/Stockholm</TZ>
+          </environmentVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

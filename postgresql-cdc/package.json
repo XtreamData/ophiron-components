@@ -1,0 +1,26 @@
+{
+  "id": "ophiron-postgresql-cdc",
+  "name": "PostgreSQL CDC",
+  "version": "1.0.0",
+  "description": "tPostgresqlCDCInput: the inserts, updates and deletes committed in up to 10 PostgreSQL tables (change data capture through logical replication), one output link per table; an initial copy, a filter per table, PostgreSQL 10 and later.",
+  "components": [
+    "tPostgresqlCDCInput"
+  ],
+  "classic": {
+    "local": true,
+    "components": [
+      "tPostgresqlCDCInput"
+    ],
+    "families": [
+      "Ophiron/Databases/PostgreSQL",
+      "Databases/DB Specifics/PostgreSQL"
+    ],
+    "schemaPerLink": [
+      "tPostgresqlCDCInput"
+    ],
+    "licence": "LICENSE",
+    "build": {
+      "command": ["sh", "build.sh", "{out}"]
+    }
+  }
+}
