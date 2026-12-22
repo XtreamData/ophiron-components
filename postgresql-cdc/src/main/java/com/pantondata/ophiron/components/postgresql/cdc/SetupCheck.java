@@ -21,29 +21,46 @@ import java.util.Properties;
  * "version", "15", "startWith", "COPY_THEN_CHANGES", "beforeValues", "false", "slot", "cdc_...", "copyGeneration", "",
  * "tables", List.of(Map.of("schema", "public", "table", "orders", "filter", "..."))), false)}.
  * Each line: check, status (ok, warning, error, info), message, fix (a statement to run, or empty), and for the
- * version line "use" (15 or 10) when the other setting fits the server.
+ * version line "set" (PG_VERSION=V10 or V15) and "setLabel" when the other setting fits the server.
  */
 public final class SetupCheck {
 
     private SetupCheck() {}
 
+    /**
+     * The studio's build service calls this with: url, user, password, project, job, component, params (the
+     * component's settings by name: PG_VERSION, START_WITH, BEFORE_VALUES, SLOT_NAME, COPY_GENERATION, evaluated for
+     * the context) and tables (the TABLES rows: SCHEMA, TABLE, FILTER). The plain keys of the class comment (version,
+     * startWith, ..., tables with schema, table, filter) are read too.
+     */
     @SuppressWarnings("unchecked")
     public static List<Map<String, String>> check(Map<String, Object> in, boolean create) {
+        Map<String, Object> p = in.get("params") instanceof Map ? (Map<String, Object>) in.get("params") : Map.of();
+        String version = p.containsKey("PG_VERSION") ? ("V10".equals(str(p, "PG_VERSION")) ? "10" : "15") : str(in, "version");
+        String start = p.containsKey("START_WITH") ? str(p, "START_WITH") : str(in, "startWith");
+        String before = p.containsKey("BEFORE_VALUES") ? str(p, "BEFORE_VALUES") : str(in, "beforeValues");
+        String slotName = p.containsKey("SLOT_NAME") ? str(p, "SLOT_NAME") : str(in, "slot");
+        String generation = p.containsKey("COPY_GENERATION") ? str(p, "COPY_GENERATION") : str(in, "copyGeneration");
         CdcSettings s = new CdcSettings();
         if (!str(in, "url").isEmpty()) s.jdbcUrl(str(in, "url"), str(in, "user"), str(in, "password"));
         else s.connection(str(in, "host"), str(in, "port"), str(in, "database"), str(in, "user"), str(in, "password"), str(in, "properties"));
         s.names(str(in, "project"), str(in, "job").isEmpty() ? "job" : str(in, "job"), str(in, "component").isEmpty() ? "tPostgresqlCDCInput" : str(in, "component"))
-                .version(str(in, "version"))
-                .startWith(str(in, "startWith").isEmpty() ? "COPY_THEN_CHANGES" : str(in, "startWith"))
-                .beforeValues("true".equals(str(in, "beforeValues")))
-                .slotName(str(in, "slot"))
-                .copyGeneration(str(in, "copyGeneration"));
+                .version(version)
+                .startWith(start.isEmpty() ? "COPY_THEN_CHANGES" : start)
+                .beforeValues("true".equals(before))
+                .slotName(slotName)
+                .copyGeneration(generation);
         for (Map<String, String> t : (List<Map<String, String>>) in.getOrDefault("tables", List.of())) {
-            s.table(t.get("schema"), t.get("table"), t.get("filter"), new String[0], true);
+            s.table(cell(t, "SCHEMA", "schema"), cell(t, "TABLE", "table"), cell(t, "FILTER", "filter"), new String[0], true);
         }
         List<Map<String, String>> out = new ArrayList<>();
         new Run(s, out).go(create);
         return out;
+    }
+
+    private static String cell(Map<String, String> row, String name, String old) {
+        String v = row.containsKey(name) ? row.get(name) : row.get(old);
+        return v == null ? "" : v;
     }
 
     private static String str(Map<String, Object> in, String k) {
@@ -60,6 +77,12 @@ public final class SetupCheck {
             this.s = s;
             this.out = out;
             this.slot = s.slot();
+        }
+
+        /** A button on the line that sets the version setting (the studio applies set: PARAM=VALUE). */
+        void use(Map<String, String> l, String value, String label) {
+            l.put("set", "PG_VERSION=" + value);
+            l.put("setLabel", label);
         }
 
         Map<String, String> line(String check, String status, String message, String fix) {
@@ -105,11 +128,11 @@ public final class SetupCheck {
                 return false;
             }
             if (s.version.equals("15") && num < 150000) {
-                line("Version", "error", "The server is PostgreSQL " + text + ": its publications cannot filter rows.", null).put("use", "10");
+                use(line("Version", "error", "The server is PostgreSQL " + text + ": its publications cannot filter rows.", null), "V10", "Use 10 to 14");
                 return false;
             }
             if (s.version.equals("10") && num >= 150000) {
-                line("Version", "ok", "PostgreSQL " + text + ". 15 and later lets PostgreSQL apply the filters.", null).put("use", "15");
+                use(line("Version", "ok", "PostgreSQL " + text + ". 15 and later lets PostgreSQL apply the filters.", null), "V15", "Use 15 and later");
             } else {
                 line("Version", "ok", "PostgreSQL " + text + ".", null);
             }

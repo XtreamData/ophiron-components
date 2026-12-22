@@ -17,3 +17,5 @@ First version: **tPostgresqlCDCInput**, change data capture from PostgreSQL 10 a
 - Check CDC setup (with Ophiron Web Studio 0.71.0 and later): the checks of a run's start, from the studio, with the
   statements to run; Create publication and slot now.
 - A report line per run (`OPHIRON-CDC {...}`) for the Ops Center.
+- Describes itself to the studio (the spec's `cdc` entry, `META-INF/ophiron/cdc-check`), following the contract for
+  CDC components in the repository's README: the studio holds nothing PostgreSQL-specific.

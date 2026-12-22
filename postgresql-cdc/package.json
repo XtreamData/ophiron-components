@@ -20,7 +20,34 @@
     ],
     "licence": "LICENSE",
     "build": {
-      "command": ["sh", "build.sh", "{out}"]
+      "command": [
+        "sh",
+        "build.sh",
+        "{out}"
+      ]
+    },
+    "cdc": {
+      "tPostgresqlCDCInput": {
+        "database": "PostgreSQL",
+        "connectionComponent": "tPostgresqlConnection",
+        "notes": [
+          {
+            "when": {
+              "PG_VERSION": "V10"
+            },
+            "text": "Filters are applied by the job (10 to 14): every change is sent, the job keeps the matching ones."
+          },
+          {
+            "text": "Filters are applied by PostgreSQL (15 and later): only matching changes are sent."
+          }
+        ],
+        "filterExample": "posting_date >= '2022-01-01' AND region = 'SE'",
+        "createLabel": "Create publication and slot now",
+        "bookmark": {
+          "name": "replication slot",
+          "remove": "SELECT pg_drop_replication_slot('{name}'); DROP PUBLICATION {name};"
+        }
+      }
     }
   }
 }

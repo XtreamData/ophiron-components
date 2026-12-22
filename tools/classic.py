@@ -110,6 +110,10 @@ def package_files(batch, folder):
             if name in c.get("schemaPerLink", []):
                 # each output link has its own columns (Ophiron Web Studio 0.71.0 and later)
                 spec["schemaPerLink"] = True
+            if name in c.get("cdc", {}):
+                # a change data capture component: what the studio shows for it (notes, Check CDC setup, bookmark);
+                # see the README's "A CDC component for another database"
+                spec["cdc"] = c["cdc"][name]
             specs[name] = spec
             if icon:
                 icons[name] = icon

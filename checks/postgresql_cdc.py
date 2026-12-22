@@ -281,7 +281,7 @@ def check_setup(pid, server, no_logical=None):
         s.check(got.get("Version", {}).get("status") == "ok" and got.get("Replica identity", {}).get("status") == "error"
                 and "REPLICA IDENTITY FULL" in got["Replica identity"]["fix"], f"{tag} Check CDC setup: a filter on a column outside the key needs FULL")
     else:
-        s.check(got.get("Version", {}).get("status") == "error" and got["Version"].get("use") == "10", f"{tag} Check CDC setup: 15 and later on 14 is an error, with Use 10 to 14")
+        s.check(got.get("Version", {}).get("status") == "error" and got["Version"].get("set") == "PG_VERSION=V10", f"{tag} Check CDC setup: 15 and later on 14 is an error, with Use 10 to 14")
     got, r = lines(server, [("orders", "region = ", ORDERS)], "V10")
     s.check(got.get("Filters", {}).get("status") == "error", f"{tag} Check CDC setup: a filter that is not valid SQL")
     got, r = lines(server, [("orders", "posting_date >= now()", ORDERS)], "V10")

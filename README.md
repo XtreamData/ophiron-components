@@ -112,3 +112,31 @@ libraries (Apache Parquet, Apache Hadoop and others), each under its own licence
 
 Versions released before 2026-12-20 (parquet 1.1.1 and earlier) were published under the Apache License 2.0 and stay
 under it.
+
+## A CDC component for another database
+
+The studio has no code for any one database's change data capture: a CDC component package (as
+[postgresql-cdc](postgresql-cdc)) brings everything database-specific, so a new database (SQL Server, Oracle, MySQL)
+is a new package and needs no studio release, as long as it keeps this contract (Ophiron Web Studio 0.71.0 and later):
+
+- **Spec** (package.json, `classic`): the component in `schemaPerLink` (each output link has its own columns), and a
+  `cdc` entry for it: `database` (its name in the studio's words), `connectionComponent` (for *Use an existing
+  connection*), `notes` (texts under the table list, each with optional `when` settings, the first match shown),
+  `filterExample`, `createLabel` (the button that makes the bookmark at once) and `bookmark` (`name`, and `remove`: the
+  statement that removes it, with `{name}`, for the Ops Center).
+- **Settings**: `TABLES` with the items `SCHEMA`, `TABLE`, `FILTER` and `LINK` (`SHOW_IF="false"`: the studio fills
+  it with the link's name), at most 10 rows; `USE_EXISTING_CONNECTION` and `CONNECTION`; `START_WITH`
+  (`COPY_ONLY`, `COPY_THEN_CHANGES`, `CHANGES_ONLY`); `IDLE_SECONDS`; `COPY_GENERATION` (hidden: a new value starts
+  again from an initial copy). Anything else is the package's own.
+- **Output columns**: `cdc_operation`, `cdc_commit_time`, `cdc_transaction`, `cdc_position`, `cdc_table`, then the
+  table's columns (and `before_` ones, when the package offers Before values).
+- **Check CDC setup**: the runtime jar names its check class in `META-INF/ophiron/cdc-check`. The class has
+  `public static List<Map<String, String>> check(Map<String, Object> in, boolean create)`; the build service gives it
+  `url`, `user`, `password`, `project`, `job`, `component`, `params` (every setting, evaluated for the context) and
+  `tables` (the `TABLES` rows). Each line returned: `check`, `status` (`ok`, `warning`, `error`, `info`), `message`,
+  `fix`, and optionally `set` (`PARAM=VALUE`) with `setLabel` (a button that changes a setting), or `create` (`true`:
+  offer `createLabel`).
+- **Run report**: one log line `OPHIRON-CDC {json}` per run with `component`, `server`, `database`, `slot` (the
+  bookmark's name), `behindBytes`, `copied`, `inserts`, `updates`, `deletes`, `tables`, `stopped`, `confirmed`: what
+  the Ops Center reads.
+

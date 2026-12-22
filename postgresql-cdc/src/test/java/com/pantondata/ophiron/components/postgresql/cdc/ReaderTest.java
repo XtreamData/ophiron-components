@@ -154,13 +154,15 @@ class ReaderTest {
         assumeTrue(!server.equals("none"));
         reset(server, "cdc_test_check");
         String[] hp = server.split(":");
-        List<Map<String, String>> lines = SetupCheck.check(Map.of("host", hp[0], "port", hp[1], "database", "shop", "user", "cdc", "password", "cdcpass",
-                "version", "15", "startWith", "CHANGES_ONLY", "slot", "cdc_test_check",
-                "tables", List.of(Map.of("schema", "public", "table", "orders", "filter", "region = 'SE'"), Map.of("schema", "public", "table", "nope"))), false);
+        // as the studio's build service calls it: a JDBC URL, the settings by name, the TABLES rows
+        List<Map<String, String>> lines = SetupCheck.check(Map.of("url", "jdbc:postgresql://" + server + "/shop", "user", "cdc", "password", "cdcpass",
+                "params", Map.of("PG_VERSION", "V15", "START_WITH", "CHANGES_ONLY", "SLOT_NAME", "cdc_test_check"),
+                "tables", List.of(Map.of("SCHEMA", "public", "TABLE", "orders", "FILTER", "region = 'SE'"), Map.of("SCHEMA", "public", "TABLE", "nope"))), false);
         StringBuilder all = new StringBuilder();
         for (Map<String, String> l : lines) all.append(l.get("check")).append('=').append(l.get("status")).append(' ');
         if (version(server) < 150000) {
             assertTrue(all.toString().startsWith("Sign in=ok Version=error"), all.toString());
+            assertEquals("PG_VERSION=V10", lines.get(1).get("set"));
         } else {
             assertTrue(all.toString().contains("Tables=error") && all.toString().contains("Replica identity=error"), all.toString());
         }
