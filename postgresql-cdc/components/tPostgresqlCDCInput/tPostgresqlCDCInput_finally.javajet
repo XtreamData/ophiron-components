@@ -1,0 +1,35 @@
+<%@ jet
+imports="
+    org.talend.core.model.process.INode
+    org.talend.core.model.process.IConnection
+    org.talend.core.model.process.IConnectionCategory
+    org.talend.designer.codegen.config.CodeGeneratorArgument
+    java.util.ArrayList
+    java.util.LinkedHashSet
+    java.util.List
+    java.util.Set
+"
+%>
+<%
+// The subjob has ended. The bookmark moves only when every component its rows went through ended without error:
+// this component and each one downstream of its links (their ok_Hash entry is set when their end part has run).
+CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
+INode node = (INode) codeGenArgument.getArgument();
+String cid = node.getUniqueName();
+Set<String> downstream = new LinkedHashSet<String>();
+List<INode> todo = new ArrayList<INode>();
+todo.add(node);
+while (!todo.isEmpty()) {
+    INode n = todo.remove(0);
+    if (!downstream.add(n.getUniqueName())) continue;
+    for (IConnection c : n.getOutgoingConnections()) {
+        if (c.getLineStyle().hasConnectionCategory(IConnectionCategory.DATA) && c.getTarget() != null) todo.add(c.getTarget());
+    }
+}
+StringBuilder ok = new StringBuilder();
+for (String name : downstream) ok.append(ok.length() == 0 ? "" : " && ").append("Boolean.TRUE.equals(ok_Hash.get(\"").append(name).append("\"))");
+%>
+if (resourceMap.get("cdcReader_<%=cid%>") != null) {
+    com.pantondata.ophiron.components.postgresql.cdc.PgCdcReader r_<%=cid%> = (com.pantondata.ophiron.components.postgresql.cdc.PgCdcReader) resourceMap.remove("cdcReader_<%=cid%>");
+    r_<%=cid%>.finish(<%=ok%>);
+}

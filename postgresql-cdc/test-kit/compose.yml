@@ -1,0 +1,63 @@
+# PostgreSQL servers set up for change data capture, to try tPostgresqlCDCInput (ophiron-postgresql-cdc).
+# Started and stopped by cdc-test.sh (see README.md); the data stays in Docker volumes until "cdc-test.sh remove".
+#
+#   cdc-pg16   PostgreSQL 16 (setting "15 and later")   host port 55416
+#   cdc-pg14   PostgreSQL 14 (setting "10 to 14")       host port 55414
+#   cdc-pg16-plain   PostgreSQL 16 WITHOUT logical replication (wal_level replica), to see Check CDC setup's errors;
+#                    started only with "cdc-test.sh start --plain"     host port 55417
+#
+# Each: database shop, user cdc (password cdc-test-pass, REPLICATION), the tables of sql/shop.sql.
+
+name: ophiron-cdc-test
+
+x-postgres: &postgres
+  restart: unless-stopped
+  environment:
+    POSTGRES_PASSWORD: ${CDC_ADMIN_PASSWORD:-cdc-admin-pass}
+    POSTGRES_DB: postgres
+  # logical replication, room for slots, and a cap on what a slot nobody reads may keep (2 GB)
+  command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=20", "-c", "max_wal_senders=20",
+            "-c", "max_slot_wal_keep_size=2GB"]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d shop"]
+    interval: 3s
+    timeout: 3s
+    retries: 40
+
+services:
+  cdc-pg16:
+    <<: *postgres
+    image: postgres:16
+    container_name: cdc-pg16
+    ports: ["${CDC_PG16_PORT:-55416}:5432"]
+    volumes:
+      - cdc-pg16:/var/lib/postgresql/data
+      - ./sql/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./sql:/cdc-sql:ro
+
+  cdc-pg14:
+    <<: *postgres
+    image: postgres:14
+    container_name: cdc-pg14
+    ports: ["${CDC_PG14_PORT:-55414}:5432"]
+    volumes:
+      - cdc-pg14:/var/lib/postgresql/data
+      - ./sql/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./sql:/cdc-sql:ro
+
+  cdc-pg16-plain:
+    <<: *postgres
+    image: postgres:16
+    container_name: cdc-pg16-plain
+    profiles: ["plain"]
+    command: ["postgres", "-c", "wal_level=replica"]
+    ports: ["${CDC_PLAIN_PORT:-55417}:5432"]
+    volumes:
+      - cdc-pg16-plain:/var/lib/postgresql/data
+      - ./sql/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./sql:/cdc-sql:ro
+
+volumes:
+  cdc-pg16:
+  cdc-pg14:
+  cdc-pg16-plain:

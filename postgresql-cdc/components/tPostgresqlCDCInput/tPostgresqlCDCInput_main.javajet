@@ -1,0 +1,95 @@
+<%@ jet
+imports="
+    org.talend.core.model.process.INode
+    org.talend.core.model.process.IConnection
+    org.talend.core.model.process.IConnectionCategory
+    org.talend.core.model.process.ElementParameterParser
+    org.talend.designer.codegen.config.CodeGeneratorArgument
+    org.talend.core.model.metadata.IMetadataColumn
+    org.talend.core.model.metadata.types.JavaTypesManager
+    java.util.List
+    java.util.Map
+    java.util.HashMap
+"
+%>
+<%
+// One row: only the link of the row's table gets it; the other links are null for this row (conditional outputs).
+CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
+INode node = (INode) codeGenArgument.getArgument();
+String cid = node.getUniqueName();
+Map<String, IConnection> links = new HashMap<String, IConnection>();
+for (IConnection c : node.getOutgoingSortedConnections()) {
+    if (c.getLineStyle().hasConnectionCategory(IConnectionCategory.DATA)) {
+        links.put(c.getName(), c);
+%>
+    <%=c.getName()%> = null;
+<%
+    }
+}
+List<Map<String, String>> tables = (List<Map<String, String>>) ElementParameterParser.getObjectValue(node, "__TABLES__");
+%>
+    switch (reader_<%=cid%>.table()) {
+<%
+for (int i = 0; i < tables.size(); i++) {
+    String link = tables.get(i).get("LINK") == null ? "" : tables.get(i).get("LINK").replace("\"", "").trim();
+    IConnection c = links.get(link);
+    if (c == null) continue;
+    String row = c.getName();
+%>
+    case <%=i%>: {
+        <%=row%> = new <%=row%>Struct();
+<%
+    for (IMetadataColumn col : c.getMetadataTable().getListColumns()) {
+        String label = col.getLabel();
+        String type = JavaTypesManager.getTypeToGenerate(col.getTalendType(), col.isNullable());
+        String boxed = JavaTypesManager.getTypeToGenerate(col.getTalendType(), true);
+        String simple = boxed.substring(boxed.lastIndexOf('.') + 1);
+        String value;
+        if (label.equals("cdc_operation")) value = "reader_" + cid + ".operation()";
+        else if (label.equals("cdc_commit_time")) value = "reader_" + cid + ".commitTime()";
+        else if (label.equals("cdc_transaction")) value = "reader_" + cid + ".transaction()";
+        else if (label.equals("cdc_position")) value = "reader_" + cid + ".position()";
+        else if (label.equals("cdc_table")) value = "reader_" + cid + ".tableName()";
+        else if (label.startsWith("before_")) value = "reader_" + cid + ".before(\"" + label.substring(7) + "\", \"" + simple + "\")";
+        else value = "reader_" + cid + ".value(\"" + label + "\", \"" + simple + "\")";
+        boolean primitive = !type.equals(boxed);
+        if (primitive) {
+%>
+        { Object v_<%=cid%> = <%=value%>; <%=row%>.<%=label%> = v_<%=cid%> == null ? <%=JavaTypesManager.getDefaultValueFromJavaType(type)%> : (<%=boxed%>) v_<%=cid%>; }
+<%
+        } else if (label.equals("cdc_operation") || label.equals("cdc_position") || label.equals("cdc_table") || label.equals("cdc_commit_time")) {
+            // typed already; a column of another type gets its text
+            if ((label.equals("cdc_commit_time") && simple.equals("Date")) || (!label.equals("cdc_commit_time") && simple.equals("String"))) {
+%>
+        <%=row%>.<%=label%> = <%=value%>;
+<%
+            } else {
+%>
+        <%=row%>.<%=label%> = (<%=boxed%>) com.pantondata.ophiron.components.postgresql.cdc.TextValues.convert(String.valueOf(<%=value%>), "<%=simple%>");
+<%
+            }
+        } else if (label.equals("cdc_transaction")) {
+            if (simple.equals("Long")) {
+%>
+        <%=row%>.<%=label%> = <%=value%>;
+<%
+            } else {
+%>
+        <%=row%>.<%=label%> = <%=value%> == null ? null : (<%=boxed%>) com.pantondata.ophiron.components.postgresql.cdc.TextValues.convert(String.valueOf(<%=value%>), "<%=simple%>");
+<%
+            }
+        } else {
+%>
+        <%=row%>.<%=label%> = (<%=boxed%>) <%=value%>;
+<%
+        }
+    }
+%>
+        break;
+    }
+<%
+}
+%>
+    default:
+        break;
+    }

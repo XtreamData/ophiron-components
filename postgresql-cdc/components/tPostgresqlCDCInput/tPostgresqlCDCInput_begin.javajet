@@ -1,0 +1,109 @@
+<%@ jet
+imports="
+    org.talend.core.model.process.INode
+    org.talend.core.model.process.IConnection
+    org.talend.core.model.process.IConnectionCategory
+    org.talend.core.model.process.ElementParameterParser
+    org.talend.designer.codegen.config.CodeGeneratorArgument
+    org.talend.core.model.metadata.IMetadataColumn
+    org.talend.core.model.metadata.types.JavaTypesManager
+    java.util.List
+    java.util.Map
+    java.util.HashMap
+"
+%>
+<%
+// tPostgresqlCDCInput (Panton Data, Elastic License 2.0): the settings go to the runtime's PgCdcReader, which checks
+// the server, makes the publication and slot when needed, and gives the rows; the loop opened here closes in _end.
+CodeGeneratorArgument codeGenArgument = (CodeGeneratorArgument) argument;
+INode node = (INode) codeGenArgument.getArgument();
+String cid = node.getUniqueName();
+
+// the connection's settings: this component's, or those of the tPostgresqlConnection it uses
+INode conn = node;
+boolean useExisting = "true".equals(ElementParameterParser.getValue(node, "__USE_EXISTING_CONNECTION__"));
+if (useExisting) {
+    String connName = ElementParameterParser.getValue(node, "__CONNECTION__");
+    for (Object o : node.getProcess().getGeneratingNodes()) {
+        INode n = (INode) o;
+        if (n.getUniqueName().equals(connName)) conn = n;
+    }
+}
+String host = ElementParameterParser.getValue(conn, "__HOST__");
+String port = ElementParameterParser.getValue(conn, "__PORT__");
+String dbname = ElementParameterParser.getValue(conn, "__DBNAME__");
+String user = ElementParameterParser.getValue(conn, "__USER__");
+String props = ElementParameterParser.getValue(conn, "__PROPERTIES__");
+if (props == null || props.trim().isEmpty()) props = "\"\"";
+String pass = ElementParameterParser.getValue(conn, "__PASS__");
+String passExpr;
+if (pass == null || pass.trim().isEmpty()) {
+    passExpr = "null";
+} else if (ElementParameterParser.canEncrypt(conn, "__PASS__")) {
+    passExpr = "routines.system.PasswordEncryptUtil.decryptPassword(" + ElementParameterParser.getEncryptedValue(conn, "__PASS__") + ")";
+} else {
+    passExpr = pass;
+}
+
+String version = "V10".equals(ElementParameterParser.getValue(node, "__PG_VERSION__")) ? "10" : "15";
+String startWith = ElementParameterParser.getValue(node, "__START_WITH__");
+String idle = ElementParameterParser.getValue(node, "__IDLE_SECONDS__");
+String maxMinutes = ElementParameterParser.getValue(node, "__MAX_MINUTES__");
+String maxChanges = ElementParameterParser.getValue(node, "__MAX_CHANGES__");
+String slotName = ElementParameterParser.getValue(node, "__SLOT_NAME__");
+String fetchSize = ElementParameterParser.getValue(node, "__FETCH_SIZE__");
+boolean beforeValues = "true".equals(ElementParameterParser.getValue(node, "__BEFORE_VALUES__"));
+String generation = ElementParameterParser.getValue(node, "__COPY_GENERATION__");
+if (idle == null || idle.trim().isEmpty()) idle = "30";
+if (maxMinutes == null || maxMinutes.trim().isEmpty()) maxMinutes = "15";
+if (fetchSize == null || fetchSize.trim().isEmpty()) fetchSize = "10000";
+if (maxChanges == null || maxChanges.trim().isEmpty()) maxChanges = "\"\"";
+if (slotName == null || slotName.trim().isEmpty()) slotName = "\"\"";
+if (generation == null || generation.trim().isEmpty()) generation = "\"\"";
+
+// each table's output link (by its name, kept in the table's LINK column)
+Map<String, IConnection> links = new HashMap<String, IConnection>();
+for (IConnection c : node.getOutgoingSortedConnections()) {
+    if (c.getLineStyle().hasConnectionCategory(IConnectionCategory.DATA)) links.put(c.getName(), c);
+}
+List<Map<String, String>> tables = (List<Map<String, String>>) ElementParameterParser.getObjectValue(node, "__TABLES__");
+%>
+com.pantondata.ophiron.components.postgresql.cdc.CdcSettings settings_<%=cid%> = new com.pantondata.ophiron.components.postgresql.cdc.CdcSettings()
+    .connection(<%=host%>, String.valueOf(<%=port%>), <%=dbname%>, <%=user%>, <%=passExpr%>, <%=props%>)
+    .version("<%=version%>")
+    .startWith("<%=startWith%>")
+    .stopAfterIdleSeconds(Integer.parseInt(String.valueOf(<%=idle%>).trim()))
+    .stopAfterMinutes(Integer.parseInt(String.valueOf(<%=maxMinutes%>).trim()))
+    .stopAfterChanges(String.valueOf(<%=maxChanges%>))
+    .slotName(<%=slotName%>)
+    .fetchSize(Integer.parseInt(String.valueOf(<%=fetchSize%>).trim()))
+    .beforeValues(<%=beforeValues%>)
+    .copyGeneration(String.valueOf(<%=generation%>))
+    .names(projectName, jobName, "<%=cid%>");
+<%
+for (Map<String, String> t : tables) {
+    String link = t.get("LINK") == null ? "" : t.get("LINK").replace("\"", "").trim();
+    IConnection c = links.get(link);
+    StringBuilder cols = new StringBuilder();
+    if (c != null) {
+        for (IMetadataColumn col : c.getMetadataTable().getListColumns()) {
+            String label = col.getLabel();
+            if (label.startsWith("cdc_") || label.startsWith("before_")) continue;
+            cols.append(cols.length() == 0 ? "" : ", ").append("\"").append(label).append("\"");
+        }
+    }
+    String schema = t.get("SCHEMA") == null || t.get("SCHEMA").trim().isEmpty() ? "\"public\"" : t.get("SCHEMA");
+    String table = t.get("TABLE") == null || t.get("TABLE").trim().isEmpty() ? "\"\"" : t.get("TABLE");
+    String filter = t.get("FILTER") == null || t.get("FILTER").trim().isEmpty() ? "null" : t.get("FILTER");
+%>
+settings_<%=cid%>.table(<%=schema%>, <%=table%>, <%=filter%>, new String[] {<%=cols%>}, <%=c != null%>);
+<%
+}
+%>
+final com.pantondata.ophiron.components.postgresql.cdc.PgCdcReader reader_<%=cid%> = new com.pantondata.ophiron.components.postgresql.cdc.PgCdcReader(settings_<%=cid%>);
+resourceMap.put("cdcReader_<%=cid%>", reader_<%=cid%>);
+reader_<%=cid%>.start();
+globalMap.put("<%=cid%>_SLOT_NAME", reader_<%=cid%>.slotName());
+int nb_line_<%=cid%> = 0;
+while (reader_<%=cid%>.next()) {
+    nb_line_<%=cid%>++;
